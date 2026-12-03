@@ -37,3 +37,16 @@ Create a separate database, point `DATABASE_URL` at it, then run `python -m pyte
 | GET /metrics | no | Application metrics |
 
 Send the token in the `X-API-Token` header.
+
+## Run with Docker
+
+```bash
+cp .env.example .env
+docker compose up -d --build
+curl http://127.0.0.1:8000/readyz
+```
+
+Replace both values in `.env` before starting. The app is published on 127.0.0.1:8000 only,
+and the database is not published to the host.
+
+`docker compose down` keeps the database volume; `docker compose down -v` deletes the data.
