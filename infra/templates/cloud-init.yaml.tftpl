@@ -1,0 +1,55 @@
+#cloud-config
+ssh_pwauth: false
+disable_root: true
+
+swap:
+  filename: /swapfile
+  size: 2147483648
+
+write_files:
+  - path: /etc/ssh/sshd_config.d/00-hardening.conf
+    content: |
+      PasswordAuthentication no
+      KbdInteractiveAuthentication no
+      PermitRootLogin no
+      X11Forwarding no
+  - path: /opt/bootstrap/index.html
+    encoding: b64
+    content: ${landing_page}
+  - path: /opt/bootstrap/nginx.conf
+    encoding: b64
+    content: ${nginx_site}
+  - path: /opt/bootstrap/setup.sh
+    permissions: "0700"
+    content: |
+      #!/usr/bin/env bash
+      set -euxo pipefail
+      retry() { for _ in 1 2 3 4 5; do "$@" && return 0; sleep 15; done; return 1; }
+
+      export DEBIAN_FRONTEND=noninteractive
+      retry apt-get update
+      retry apt-get install -y nginx docker.io docker-compose-v2 ufw curl openssl
+      retry snap install aws-cli --classic
+
+      install -m 0644 /opt/bootstrap/index.html /var/www/html/index.html
+      install -m 0644 /opt/bootstrap/nginx.conf /etc/nginx/sites-available/default
+      nginx -t
+      systemctl enable nginx docker
+      systemctl restart nginx docker ssh
+
+      # Secrets are created on the VM, so they are never in Git or Terraform state.
+      install -d -m 0750 /opt/app /opt/app/releases
+      if [ ! -f /opt/app/app.env ]; then
+        (umask 077; printf 'POSTGRES_PASSWORD=%s\nAPI_TOKEN=%s\nGRAFANA_ADMIN_PASSWORD=%s\n' \
+          "$(openssl rand -hex 24)" "$(openssl rand -hex 24)" "$(openssl rand -hex 16)" > /opt/app/app.env)
+      fi
+
+      # Host firewall: a second layer behind the security group.
+      ufw default deny incoming
+      ufw default allow outgoing
+      ufw allow 22/tcp
+      ufw allow 80/tcp
+      ufw --force enable
+
+runcmd:
+  - [bash, /opt/bootstrap/setup.sh]
