@@ -80,3 +80,27 @@ bash scripts/s3_demo.sh "$(cd infra && terraform output -raw bucket)" eu-north-1
 ```
 
 The script runs the AWS CLI in Docker using the sign-in stored in `~/.aws-faultlog`.
+
+## Infrastructure as code
+
+```mermaid
+flowchart LR
+  VPC --> IGW[Internet gateway]
+  VPC --> Subnet
+  VPC --> SG[Security group]
+  SG --> Rules[Firewall rules]
+  IGW --> RT[Route table]
+  VPC --> RT
+  RT --> Assoc[Route table association]
+  Subnet --> Assoc
+  Subnet --> VM
+  SG --> VM
+  Key[Key pair] --> VM
+  Assoc -. depends_on .-> VM
+  VM --> EIP[Static IP]
+  IGW -. depends_on .-> EIP
+  Bucket[S3 bucket] --> Controls[Access, encryption, versioning, lifecycle, policy]
+```
+
+Solid arrows are references that Terraform orders automatically; dotted arrows are explicit
+`depends_on`. Tasks 3 and 4 were provisioned with this code. State is local and not committed.

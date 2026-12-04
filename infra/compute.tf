@@ -35,7 +35,7 @@ resource "aws_instance" "web" {
   tags = { Name = "${var.project}-web" }
 
   lifecycle {
-    ignore_changes = [ami] # a newer Ubuntu image must not silently replace the VM
+    ignore_changes  = [ami] # a newer Ubuntu image must not silently replace the VM
     prevent_destroy = true
   }
 
