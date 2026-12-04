@@ -1,0 +1,29 @@
+name: faultlog
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: faults
+      POSTGRES_USER: faults
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?missing}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U faults -d faults"]
+      interval: 5s
+      retries: 10
+    logging: &logging
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+  app:
+    image: faultlog:${APP_VERSION:?missing}
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://faults:${POSTGRES_PASSWORD}@db:5432/faults
+      API_TOKEN: ${API_TOKEN:?missing}
+    ports: ["127.0.0.1:8000:8000"]   # reachable only through Nginx on the VM
+    depends_on:
+      db: {condition: service_healthy}
+    logging: *logging
+volumes:
+  pgdata:
