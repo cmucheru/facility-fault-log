@@ -104,3 +104,11 @@ flowchart LR
 
 Solid arrows are references that Terraform orders automatically; dotted arrows are explicit
 `depends_on`. Tasks 3 and 4 were provisioned with this code. State is local and not committed.
+
+## CI/CD
+
+On each push to `main`, GitHub Actions tests the app, builds the image, uploads a release to S3 and
+deploys it through AWS SSM. The server verifies the new version and rolls back if it is unhealthy.
+
+OIDC is unavailable on this AWS project, so the pipeline uses an access key for an IAM user limited to
+uploading releases and running commands on this one VM. The key should be deleted after the assessment.
