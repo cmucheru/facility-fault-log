@@ -50,3 +50,22 @@ Replace both values in `.env` before starting. The app is published on 127.0.0.1
 and the database is not published to the host.
 
 `docker compose down` keeps the database volume; `docker compose down -v` deletes the data.
+
+## Cloud infrastructure (AWS)
+
+Terraform in `infra/` creates a VPC, public subnet, security group, Ubuntu 24.04 VM and static IP
+in eu-north-1. cloud-init installs Nginx and Docker, hardens SSH, enables ufw and publishes
+the landing page: http://13.62.216.143
+
+The `/app`, `/healthz` and `/readyz` links return 502 until the application is deployed in Task 6.
+
+```bash
+cd infra
+cp terraform.tfvars.example terraform.tfvars   # set region, instance type, your IP and public key
+terraform init
+terraform plan -out=tfplan
+terraform apply tfplan
+```
+
+SSH is limited to one address; if it changes, update `admin_cidr` and apply.
+The VM has `prevent_destroy` set, and changes under `infra/templates/` would replace it.
