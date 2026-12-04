@@ -146,5 +146,5 @@ def page():
         "<style>body{font-family:system-ui;margin:2rem}table{border-collapse:collapse}"
         "td,th{border:1px solid #ccc;padding:.4rem .6rem;text-align:left}</style>"
         "<h1>Facility Fault Log</h1><table><tr><th>ID</th><th>Facility</th><th>Equipment</th>"
-        f"<th>Description</th><th>Severity</th><th>Status</th></tr>{rows}</table></html>"
+        f"<th>Description</th><th>Severity</th><th>Status</th></tr>{rows}</table><p>Release {html.escape(os.getenv('APP_VERSION', 'dev')[:7])}</p></html>"
     )
