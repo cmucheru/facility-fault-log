@@ -69,3 +69,14 @@ terraform apply tfplan
 
 SSH is limited to one address; if it changes, update `admin_cidr` and apply.
 The VM has `prevent_destroy` set, and changes under `infra/templates/` would replace it.
+
+## Cloud storage
+
+Terraform creates a private S3 bucket with public access blocked, ACLs disabled, encryption,
+versioning, a lifecycle rule and a policy refusing non-TLS requests.
+
+```bash
+bash scripts/s3_demo.sh "$(cd infra && terraform output -raw bucket)" eu-north-1
+```
+
+The script runs the AWS CLI in Docker using the sign-in stored in `~/.aws-faultlog`.
