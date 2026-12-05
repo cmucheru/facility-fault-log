@@ -29,7 +29,7 @@ groups:
       - alert: DatabaseUnreachable
         expr: app_database_up == 0
         for: 5m
-        labels: {severity: high}
+        labels: {severity: critical}
         annotations:
           summary: "The application cannot query PostgreSQL"
           first_action: "Check that the database container is running and healthy (docker ps)"
@@ -40,7 +40,7 @@ groups:
             /
           sum(rate(http_requests_total{route!~"/metrics|/healthz|/readyz"}[5m])) > 0.05
         for: 5m
-        labels: {severity: high}
+        labels: {severity: critical}
         annotations:
           summary: "More than 5% of requests are returning server errors"
           first_action: "Read the application logs (docker logs faultlog-app-1)"
