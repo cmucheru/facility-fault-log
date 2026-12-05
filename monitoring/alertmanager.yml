@@ -1,0 +1,5 @@
+# Alerts are visible in the Alertmanager UI. No notification channel is configured yet.
+route:
+  receiver: ui-only
+receivers:
+  - name: ui-only

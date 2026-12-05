@@ -1,0 +1,40 @@
+# All UIs listen on the VM's loopback only. Reach them with an SSH tunnel.
+name: faultlog-monitoring
+services:
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    restart: unless-stopped
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=7d", "--storage.tsdb.path=/prometheus"]
+    volumes: ["./prometheus.yml:/etc/prometheus/prometheus.yml:ro", "./alerts.yml:/etc/prometheus/alerts.yml:ro", "promdata:/prometheus"]
+    ports: ["127.0.0.1:9090:9090"]
+    networks: [default, app]
+  alertmanager:
+    image: prom/alertmanager:v0.35.1
+    restart: unless-stopped
+    volumes: ["./alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro"]
+    ports: ["127.0.0.1:9093:9093"]
+  node-exporter:
+    image: prom/node-exporter:v1.13.1
+    restart: unless-stopped
+    pid: host
+    command: ["--path.rootfs=/host"]
+    volumes: ["/:/host:ro,rslave"]
+  blackbox:
+    image: prom/blackbox-exporter:v0.29.1
+    restart: unless-stopped
+    extra_hosts: ["host.docker.internal:host-gateway"]
+  grafana:
+    image: grafana/grafana:13.3.2
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?missing}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes: ["./grafana/provisioning:/etc/grafana/provisioning:ro", "./grafana/dashboards:/var/lib/grafana/dashboards:ro", "grafdata:/var/lib/grafana"]
+    ports: ["127.0.0.1:3000:3000"]
+networks:
+  app:
+    name: faultlog_default
+    external: true
+volumes:
+  promdata:
+  grafdata:

@@ -1,0 +1,46 @@
+# Thresholds and first actions chosen for this service; see docs for the reasoning.
+groups:
+  - name: faultlog
+    rules:
+      - alert: ServiceUnreachable
+        expr: probe_success{job="website"} == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: "The readiness check through Nginx is failing"
+          first_action: "Check in the AWS console that the server is running, then SSH in"
+
+      - alert: HighMemoryUsage
+        expr: (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) > 0.90
+        for: 2m
+        labels: {severity: high}
+        annotations:
+          summary: "Memory use is above 90%"
+          first_action: "SSH in and check which services use the memory (free -h, docker stats)"
+
+      - alert: DiskFillingUp
+        expr: (1 - node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"}) > 0.85
+        for: 5m
+        labels: {severity: high}
+        annotations:
+          summary: "The root disk is more than 85% full"
+          first_action: "SSH in and find what is using space (df -h, docker system df)"
+
+      - alert: DatabaseUnreachable
+        expr: app_database_up == 0
+        for: 5m
+        labels: {severity: high}
+        annotations:
+          summary: "The application cannot query PostgreSQL"
+          first_action: "Check that the database container is running and healthy (docker ps)"
+
+      - alert: HighServerErrorRate
+        expr: |
+          sum(rate(http_requests_total{status=~"5..", route!~"/metrics|/healthz|/readyz"}[5m]))
+            /
+          sum(rate(http_requests_total{route!~"/metrics|/healthz|/readyz"}[5m])) > 0.05
+        for: 5m
+        labels: {severity: high}
+        annotations:
+          summary: "More than 5% of requests are returning server errors"
+          first_action: "Read the application logs (docker logs faultlog-app-1)"
