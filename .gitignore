@@ -14,3 +14,4 @@ vm/*.vmdk
 vm/*.vdi
 vm/*.iso
 vm/SHA256SUMS
+vm/console.log
