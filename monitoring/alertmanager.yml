@@ -1,5 +1,25 @@
-# Alerts are visible in the Alertmanager UI. No notification channel is configured yet.
+# Alerts are emailed through Gmail. The app password lives only on the server
+# (/opt/app/secrets/smtp_password), never in this repository.
+global:
+  smtp_smarthost: smtp.gmail.com:587
+  smtp_from: mucherucaleb7@gmail.com
+  smtp_auth_username: mucherucaleb7@gmail.com
+  smtp_auth_password_file: /etc/alertmanager/smtp_password
+  smtp_require_tls: true
+
 route:
-  receiver: ui-only
+  receiver: email
+  group_by: [alertname]
+  group_wait: 30s          # wait briefly so related alerts arrive in one email
+  group_interval: 5m
+  repeat_interval: 4h      # high: remind every 4 hours while still firing
+  routes:
+    - matchers: [severity="critical"]
+      receiver: email
+      repeat_interval: 1h  # critical: remind every hour
+
 receivers:
-  - name: ui-only
+  - name: email
+    email_configs:
+      - to: mucherucaleb7@gmail.com
+        send_resolved: true   # also email when the problem clears

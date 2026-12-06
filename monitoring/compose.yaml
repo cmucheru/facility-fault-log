@@ -11,7 +11,7 @@ services:
   alertmanager:
     image: prom/alertmanager:v0.35.1
     restart: unless-stopped
-    volumes: ["./alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro"]
+    volumes: ["./alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro", "/opt/app/secrets/smtp_password:/etc/alertmanager/smtp_password:ro"]
     ports: ["127.0.0.1:9093:9093"]
   node-exporter:
     image: prom/node-exporter:v1.13.1
