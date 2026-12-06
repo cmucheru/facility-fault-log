@@ -10,3 +10,7 @@ __pycache__/
 *.tfstate.*
 *.tfvars
 tfplan
+vm/*.vmdk
+vm/*.vdi
+vm/*.iso
+vm/SHA256SUMS

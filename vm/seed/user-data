@@ -1,0 +1,14 @@
+#cloud-config
+hostname: faultlog-vm
+users:
+  - name: devops
+    groups: [sudo]
+    shell: /bin/bash
+    sudo: "ALL=(ALL) NOPASSWD:ALL"
+    lock_passwd: true
+    ssh_authorized_keys:
+      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAnd0FjKq1gr3LZUhaxoom5irfvxcS5zvIpVOpPCfESC faultlog-vm
+ssh_pwauth: false
+disable_root: true
+package_update: true
+packages: [htop]
